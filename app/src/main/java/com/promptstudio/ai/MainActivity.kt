@@ -76,7 +76,11 @@ class MainActivity : ComponentActivity() {
            try {
             LocalModelManager.download(ctx) { received, total ->
              progress = if (total > 0) (received.toFloat() / total).coerceIn(0f, 1f) else 0f
-             status = if (total > 0) "下载中：${'
+             status = if (total > 0) {
+              "下载中：" + (received / 1024 / 1024) + " / " + (total / 1024 / 1024) + " MiB"
+             } else {
+              "已接收：" + (received / 1024 / 1024) + " MiB（正在获取文件大小）"
+             }
             }
             status = "模型下载完成，可以离线使用。"
             localReady = true
@@ -118,7 +122,7 @@ class MainActivity : ComponentActivity() {
         }
        }, enabled = !loading && !downloading, modifier = Modifier.fillMaxWidth().height(50.dp)) {
         if (loading) CircularProgressIndicator(Modifier.size(20.dp)) else {
-         Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("AI 开始${'$'}mode提示词")
+         Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("AI 开始" + mode + "提示词")
         }
        }
        if (loading) Text(if (provider == "本地 AI") "本机正在推理，请稍候…" else "正在请求云端模型…", color = Color.LightGray, fontSize = 12.sp)
