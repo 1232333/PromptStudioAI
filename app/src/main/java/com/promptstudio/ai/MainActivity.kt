@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
  var status by remember { mutableStateOf("") }
  var error by remember { mutableStateOf("") }
  val scope = rememberCoroutineScope()
- val localReady = remember { LocalModelManager.isInstalled(ctx) }
+ var localReady by remember { mutableStateOf(LocalModelManager.isInstalled(ctx)) }
 
  MaterialTheme(colorScheme = darkColorScheme(primary = accent, background = bg, surface = panel)) {
   Scaffold(containerColor = bg, topBar = {
@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
              status = "下载中：${'$'}{received / 1024 / 1024} / ${'$'}{if (total > 0) total / 1024 / 1024 else 0} MiB"
             }
             status = "模型下载完成，可以离线使用。"
+            localReady = true
            } catch (e: Exception) { error = e.message ?: "模型下载失败" }
            downloading = false
           }
