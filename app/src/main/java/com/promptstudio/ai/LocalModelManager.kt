@@ -78,7 +78,7 @@ object LocalModelManager {
                     )
                 )
             ).use { conversation ->
-                conversation.sendMessage(prompt).text
+                conversation.sendMessage(prompt).toString()
             }
         }
     }
