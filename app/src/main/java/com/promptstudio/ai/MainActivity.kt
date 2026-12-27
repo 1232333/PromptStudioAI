@@ -104,7 +104,7 @@ fun Studio() {
                             if (provider == "本地 AI") {
                                 Text(
                                     if (localReady) "Qwen3-0.6B 已安装 · 离线可用"
-                                    else "本地模型尚未下载 · 首次下载约 328 MiB",
+                                    else "AI 模型已内置在安装包 · 首次启动准备约 328 MiB",
                                     color = if (localReady) Color(0xFF91D7A7) else Color.LightGray,
                                     fontSize = 13.sp
                                 )
@@ -113,23 +113,23 @@ fun Studio() {
                                         onClick = {
                                             downloading = true
                                             error = ""
-                                            status = "正在连接模型仓库…"
+                                            status = "正在从安装包准备本地 AI…"
                                             progress = 0f
                                             scope.launch {
                                                 try {
-                                                    LocalModelManager.download(ctx) { received, total ->
+                                                    LocalModelManager.installBundledModel(ctx) { received, total ->
                                                         progress = if (total > 0L) {
                                                             (received.toFloat() / total).coerceIn(0f, 1f)
                                                         } else 0f
                                                         status = if (total > 0L) {
-                                                            "下载中：" + (received / 1024 / 1024) +
+                                                            "准备中：" + (received / 1024 / 1024) +
                                                                 " / " + (total / 1024 / 1024) + " MiB"
                                                         } else {
-                                                            "已接收：" + (received / 1024 / 1024) +
+                                                            "已复制：" + (received / 1024 / 1024) +
                                                                 " MiB（正在获取文件大小）"
                                                         }
                                                     }
-                                                    status = "模型下载完成，可以离线使用。"
+                                                    status = "本地 AI 已准备完成，可以离线使用。"
                                                     localReady = true
                                                 } catch (e: Exception) {
                                                     error = e.message ?: "模型下载失败"
@@ -140,7 +140,7 @@ fun Studio() {
                                         enabled = !downloading,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text(if (downloading) "正在下载…" else "下载本地 AI 模型")
+                                        Text(if (downloading) "正在下载…" else "准备本地 AI 模型")
                                     }
                                     if (downloading) {
                                         if (progress > 0f) {
