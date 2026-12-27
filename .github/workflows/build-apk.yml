@@ -15,10 +15,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.4'
-      - name: Build debug APK
+      - name: Download bundled Qwen3 model
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          MODEL="app/src/main/assets/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          URL="https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          curl -L --fail --retry 5 --retry-all-errors --connect-timeout 30 --max-time 1800 "$URL" -o "$MODEL"
+          SIZE="$(stat -c%s "$MODEL")"
+          echo "Bundled model size: $SIZE bytes"
+          test "$SIZE" -ge 262144000
+      - name: Build debug APK with embedded model
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: PromptStudioAI-debug-apk
+          name: PromptStudioAI-with-Qwen3-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
