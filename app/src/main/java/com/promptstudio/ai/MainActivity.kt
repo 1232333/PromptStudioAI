@@ -55,6 +55,27 @@ fun Studio() {
     val scope = rememberCoroutineScope()
     var localReady by remember { mutableStateOf(LocalModelManager.isInstalled(ctx)) }
 
+    LaunchedEffect(Unit) {
+        if (!localReady) {
+            downloading = true
+            error = ""
+            status = "首次启动：正在从安装包准备本地 AI…"
+            try {
+                LocalModelManager.installBundledModel(ctx) { received, total ->
+                    progress = if (total > 0L) (received.toFloat() / total).coerceIn(0f, 1f) else 0f
+                    status = "首次准备：" + (received / 1024 / 1024) +
+                        " / " + (total / 1024 / 1024) + " MiB"
+                }
+                localReady = true
+                status = "本地 AI 已就绪，无需联网下载模型。"
+            } catch (e: Exception) {
+                error = e.message ?: "内置模型准备失败"
+            } finally {
+                downloading = false
+            }
+        }
+    }
+
     MaterialTheme(colorScheme = darkColorScheme(primary = accent, background = bg, surface = panel)) {
         Scaffold(
             containerColor = bg,
