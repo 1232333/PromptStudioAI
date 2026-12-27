@@ -32,7 +32,7 @@ object LocalModelManager {
 
         val target = File(context.filesDir, MODEL_NAME)
         val partial = File(context.filesDir, "$MODEL_NAME.part")
-        val assetSize = context.assets.open(MODEL_NAME).use { it.available().toLong() }
+        val assetSize = context.assets.openFd(MODEL_NAME).use { it.length }
         require(assetSize >= MIN_MODEL_BYTES) {
             "安装包内没有完整的本地模型（模型资源大小异常：$assetSize 字节）。请下载包含模型的完整 APK。"
         }
